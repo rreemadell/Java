@@ -1,0 +1,163 @@
+package project;
+
+import java.util.Scanner;
+
+// ===== الكلاس الأول: يمثل سؤال واحد =====
+class Question {
+
+    private String text;
+    private String[] options;
+    private int correctAnswer;
+
+    public Question(String text, String[] options, int correctAnswer) {
+        this.text = text;
+        this.options = options;
+        this.correctAnswer = correctAnswer;
+    }
+
+    // عرض السؤال مع خياراته
+    public void display() {
+        System.out.println(text);
+        for (String option : options) {
+            System.out.println(option);
+        }
+    }
+
+    // التحقق من الإجابة
+    public boolean isCorrect(int guess) {
+        return guess == correctAnswer;
+    }
+}
+
+// ===== الكلاس الثاني: يدير الاختبار كله =====
+class Quiz {
+
+    private Question[] questions;
+    private int score;
+    private Scanner scanner;
+
+    public Quiz(Question[] questions, Scanner scanner) {
+        this.questions = questions;
+        this.scanner = scanner;
+    }
+
+    // قراءة الإجابة مع التحقق (nextLine + parseInt + try-catch)
+    private int readGuess() {
+        while (true) {
+            System.out.print("Enter your guess (1-4): ");
+            String input = scanner.nextLine();
+
+            try {
+                int guess = Integer.parseInt(input.trim());
+                if (guess >= 1 && guess <= 4) {
+                    return guess; // إجابة صحيحة الشكل، ارجعها مباشرة
+                }
+            } catch (NumberFormatException e) {
+                // المدخل مش رقم، ما منعمل شي ومنكمل للرسالة تحت
+            }
+            System.out.println("Invalid input, try again.");
+        }
+    }
+
+    // تشغيل الاختبار (for)
+    public void start() {
+        score = 0;
+
+        for (int i = 0; i < questions.length; i++) {
+            questions[i].display();
+            int guess = readGuess();
+
+            if (questions[i].isCorrect(guess)) {
+                System.out.println("****");
+                System.out.println("Correct!");
+                System.out.println("****");
+                score++;
+            } else {
+                System.out.println("****");
+                System.out.println("Wrong!");
+                System.out.println("****");
+            }
+        }
+
+        showResult();
+    }
+
+    // عرض النتيجة مع رسالة حسب العلامة (switch)
+    private void showResult() {
+        System.out.println("Final Score: " + score + "/" + questions.length);
+
+        switch (score) {
+            case 4:
+                System.out.println("Excellent!");
+                break;
+            case 3:
+                System.out.println("Very good!");
+                break;
+            case 2:
+                System.out.println("Good, keep trying.");
+                break;
+            default:
+                System.out.println("You need more practice.");
+                break;
+        }
+    }
+}
+
+// ===== الكلاس الرئيسي: القائمة =====
+public class project {
+
+    public static void main(String[] args) {
+
+        Question[] questions = {
+            new Question("1. Al-bakour is a type of",
+                new String[]{"1.Tuna fish", "2.Meteor fish", "3.Marble fish", "4.Shellfish"}, 1),
+            new Question("2. Sweet potatoes are an example of which part of a plant?",
+                new String[]{"1.Leaf", "2.Root", "3.Stem", "4.Branch"}, 2),
+            new Question("3. What is the lightest element in the periodic table?",
+                new String[]{"1.Helium", "2.Carbon", "3.Nitrogen", "4.Hydrogen"}, 4),
+            new Question("4. The First China War was a conflict between:",
+                new String[]{"1.China and Britain", "2.China and France", "3.China and Egypt", "4.China and Greece"}, 1)
+        };
+
+        Scanner scanner = new Scanner(System.in);
+        Quiz quiz = new Quiz(questions, scanner);
+        boolean running = true;
+
+        System.out.println("*************");
+        System.out.println("Welcome to the Java Quiz Game!");
+        System.out.println("*************");
+
+        while (running) {
+            System.out.println("\n1. Start Quiz");
+            System.out.println("2. Instructions");
+            System.out.println("3. Exit");
+            System.out.print("Choose: ");
+
+            int choice;
+            try {
+                choice = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a number.");
+                continue;
+            }
+
+            switch (choice) {
+                case 1:
+                    quiz.start();
+                    break;
+                case 2:
+                    System.out.println("Answer each question by typing the option number (1-4).");
+                    break;
+                case 3:
+                    running = false;
+                    System.out.println("Goodbye!");
+                    break;
+                default:
+                    System.out.println("Invalid choice.");
+                    break;
+            }
+        }
+
+        scanner.close();
+    }
+}
